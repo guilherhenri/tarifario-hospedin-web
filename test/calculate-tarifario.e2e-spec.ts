@@ -56,7 +56,7 @@ test.describe('Calculate Tarifario E2E', () => {
     await selectDate(page, 'Check-out:', checkOutDay)
 
     await page.fill('input[type="number"]', guests)
-    await page.click('button:has-text("Calcular tarifas")')
+    await page.click('button:has-text("Calcular tarifa")')
   }
 
   const expectResultsVisible = async (page: Page) => {
@@ -92,7 +92,7 @@ test.describe('Calculate Tarifario E2E', () => {
   })
 
   test('should validate required fields', async ({ page }) => {
-    await page.click('button:has-text("Calcular tarifas")')
+    await page.click('button:has-text("Calcular tarifa")')
 
     await expect(
       page.locator('text=/.*Selecione uma acomodação..*/i').first(),
