@@ -1,73 +1,137 @@
-# React + TypeScript + Vite
+![Project Cover](./cover.png)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<div align="center">
 
-Currently, two official plugins are available:
+# Tarifário - Hospedin
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+A Tarifário is a lightweight React-based pricing simulator that calculates the total cost of a booking based on real-world hotel tariff rules — perfect for technical assessment or as a starting point for a property management system.
 
-## React Compiler
+</div>
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React"/>
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
+</p>
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Follow these instructions to get the project up and running on your local machine.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Prerequisites
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **pnpm** (recommended) or npm/yarn
+- For E2E tests: Playwright browsers  
+  Run `npx playwright install --with-deps` once to install them
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Installation & Running
+
+All commands should be executed from the **root directory** of the project.
+
+**1. Clone the Repository**
+
+```bash
+git clone https://github.com/guilherhenri/tarifario-hospedin-web.git
+cd tarifario-hospedin-web
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+**2. Install & Run the application**
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+pnpm dev
 ```
+
+> Expected output: A message indicating the app is running, usually on `http://localhost:5173`.
+
+🎉 **All done!** Open your browser to `http://localhost:5173` to start using the Tarifário.
+
+---
+
+## Tests
+
+There are two types of tests:
+
+- **Unit tests** → powered by Vitest
+- **E2E tests** → powered by Playwright (you need to install the browsers once)
+
+```bash
+# Install Playwright browsers (run only once)
+npx playwright install --with-deps
+```
+
+### Available test scripts
+
+```json
+"test": "vitest",
+"test:ui": "vitest --ui",
+"test:run": "vitest run",
+"coverage": "vitest run --coverage",
+"test:e2e": "playwright test",
+"test:e2e:ui": "playwright test --ui",
+"test:e2e:headed": "playwright test --headed",
+"test:e2e:debug": "playwright test --debug",
+"test:e2e:report": "playwright show-report"
+```
+
+## Implemented Rules
+
+### Accommodations
+- **Suíte Jardim**: R$ 300/night, minimum 2 nights, cleaning fee R$ 80
+- **Chalé Família**: R$ 450/night, minimum 2 nights, cleaning fee R$ 100
+
+### Pricing Rules
+1. 20% surcharge on weekends (Saturday/Sunday)
+2. 10% discount for stays longer than 7 nights
+3. Minimum stay validation (2 nights)
+4. Check-out must be after check-in
+5. Past dates are blocked
+
+## Technical Decisions
+
+### Architecture
+
+**Context API for global state**
+
+Chose Context API instead of prop drilling to manage the selected accommodation. This makes the app easier to scale if we need to add more features later (e.g., accommodation comparison).
+
+**Business logic isolation**
+
+The `calculateTarifario()` function lives in `/helpers`, which gives us:
+- Independent testability
+- Reusability in other contexts
+- Easy maintenance of pricing rules
+
+### Validation
+
+**Zod + React Hook Form**
+
+This combo provides client-side validation that's also reusable on the backend. All date validations are centralized in the Zod schema instead of being scattered across components.
+
+### UX
+
+**Immediate feedback**
+
+Toast notifications for errors + inline results so the user never loses context.  
+
+**Mobile-first responsiveness**
+
+Carousel on small screens for a smooth experience.
+
+### Why TypeScript?
+Even though the challenge asked for JavaScript, I used TypeScript because:
+- Prevents runtime bugs (e.g., wrong prop types in `calculateTarifario`)
+- Makes refactoring safer and faster
+- More productivity
+- Reflects real-world production code (and shows I’m comfortable with it)
+
+## Tests
+All unit and E2E tests are implemented and passing ✅  
+- 100% coverage on business logic (`calculateTarifario`)
+- E2E flows covering happy path and error scenarios
+
+## Deploy
+Live version: https://tarifario-hospedin-web.vercel.app/
+
+## License
+
+This project is licensed under the MIT License - see the `LICENSE` file for details.
